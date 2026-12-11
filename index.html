@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- 検討用モックアップ: 検索エンジンに載せない -->
 <meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1D2B27">
 <title>プログラムヒント集（モックアップ）</title>
-<!-- アイコンを埋め込み、/favicon.ico を取りに行かないようにする（公開先で 404 にならないように） -->
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2714%27 fill=%27%232364aa%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%276%27 fill=%27%23fff%27/%3E%3C/svg%3E">
+<!-- アイコンを埋め込み、/favicon.ico を取りに行かないようにする（公開先で 404 にならないように）。等高線の丘 -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%231D2B27%27/%3E%3Cg fill=%27none%27 stroke=%27%23E3A919%27 stroke-width=%272%27%3E%3Cellipse cx=%2716%27 cy=%2717%27 rx=%2711%27 ry=%278%27/%3E%3Cellipse cx=%2716%27 cy=%2717%27 rx=%275%27 ry=%273.5%27/%3E%3C/g%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -17,40 +18,50 @@
 
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="#/">
-      <span class="brand-title">プログラムヒント集</span>
-      <span class="brand-sub">全国の指導者で育てるヒント集</span>
-    </a>
-    <form class="search" role="search" id="search-form">
-      <input type="search" id="q" autocomplete="off"
-             placeholder="キーワードで探す（例: ロープ、雨の日、防災）" aria-label="キーワードで探す">
-    </form>
+    <a class="brand" href="#/">プログラムヒント集</a>
     <a class="btn btn-primary post-btn" href="#/post">＋ ヒントを投稿する</a>
   </div>
 </header>
 
-<main class="wrap" id="main">
-  <section id="view-list" aria-label="ヒント一覧">
-    <nav class="tabs" id="tabs" aria-label="部門"></nav>
-    <details class="filters" id="filters" open>
-      <summary>絞り込み<span class="filter-count" id="filter-count"></span></summary>
-      <div class="filters-body" id="filters-body"></div>
-    </details>
-    <div class="list-head">
-      <p class="result-count" id="count" aria-live="polite"></p>
-      <label class="sort">並び替え
-        <select id="sort">
-          <option value="no">番号順</option>
-          <option value="new">新着順</option>
-          <option value="tried">やってみた数順</option>
-        </select>
-      </label>
+<main id="main">
+  <section id="view-list" aria-labelledby="hero-title">
+    <!-- 地図の図郭: このページで大胆にするのはここだけ（docs/10_source/design.md） -->
+    <div class="hero">
+      <div class="wrap hero-inner">
+        <h1 class="hero-title" id="hero-title">プログラムヒント集</h1>
+        <p class="hero-lead">部門・分類・キーワードで、隊集会のプログラムを探せます。登録なしで投稿もできます。</p>
+        <form class="search" role="search" id="search-form">
+          <label class="visually-hidden" for="q">キーワードで探す</label>
+          <input type="search" id="q" autocomplete="off" enterkeyhint="search"
+                 placeholder="キーワードで探す（例: ロープ、雨の日、防災）">
+        </form>
+        <nav class="tabs" id="tabs" aria-label="部門"></nav>
+      </div>
     </div>
-    <ul class="cards" id="cards"></ul>
-    <p class="empty" id="empty" hidden>条件に合うヒントがありません。絞り込みを外すか、別のキーワードで探してください。</p>
+
+    <div class="wrap list-wrap">
+      <details class="filters" id="filters" open>
+        <summary>絞り込み<span class="filter-count" id="filter-count"></span></summary>
+        <div class="filters-body" id="filters-body"></div>
+      </details>
+      <div class="list-head">
+        <p class="result-count" id="count" aria-live="polite"></p>
+        <label class="sort">並び替え
+          <select id="sort">
+            <option value="no">番号順</option>
+            <option value="new">新着順</option>
+            <option value="tried">やってみた数順</option>
+          </select>
+        </label>
+      </div>
+      <ul class="cards" id="cards"></ul>
+      <p class="empty" id="empty" hidden>条件に合うヒントがありません。絞り込みを外すか、別のキーワードで探してください。</p>
+    </div>
   </section>
 
-  <section id="view-page" class="page" hidden></section>
+  <div class="wrap">
+    <section id="view-page" class="page" hidden></section>
+  </div>
 </main>
 
 <dialog id="detail" class="detail" aria-labelledby="detail-title">
