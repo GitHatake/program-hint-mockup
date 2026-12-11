@@ -14,21 +14,13 @@
 <script>
   (function () {
     var offline = location.protocol === "file:";
-    if (!offline) {
-      ["500", "700"].forEach(function (w) {
-        var pre = document.createElement("link");
-        pre.rel = "preload"; pre.as = "font"; pre.type = "font/woff2"; pre.crossOrigin = "anonymous";
-        pre.href = "assets/fonts/zen-maru-gothic-" + w + ".woff2";
-        document.head.appendChild(pre);
-      });
-    }
     var css = document.createElement("link");
     css.rel = "stylesheet";
-    css.href = offline ? "assets/fonts-embedded.css" : "assets/fonts.css";
+    css.href = offline ? "assets/fonts-embedded.css?v=41dba3a5" : "assets/fonts.css?v=0e5e73d6";
     document.head.appendChild(css);
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=8e5baf21">
 </head>
 <body>
 <div class="mock-banner" role="note">
@@ -96,6 +88,8 @@
   <div class="wrap">
     <a href="#/about">このサイトについて</a>
     <span class="footer-note">非公式モックアップ（検討用）。掲載中の「日本連盟ヒント集」は現行のプログラムヒント集から移したものです。文字は Zen Maru Gothic（SIL Open Font License）。</span>
+    <!-- 公開しているどの版を見ているか確かめるための印（tools/stamp_assets.py が付ける） -->
+    <span class="footer-version"><span id="site-version">版 dc268715</span></span>
   </div>
 </footer>
 
@@ -118,9 +112,9 @@
 <!-- 印刷用: 開いているヒントの写し（モーダルはブラウザの最前面レイヤーにあり、印刷で上部が欠けるため） -->
 <div id="print-area" class="print-area" aria-hidden="true"></div>
 
-<script src="data/hints.js"></script>
+<script src="data/hints.js?v=dbd60b30"></script>
 <!-- pages.js は app.js より先に（投稿の読み出しと各ページを用意する） -->
-<script src="assets/pages.js"></script>
-<script src="assets/app.js"></script>
+<script src="assets/pages.js?v=4eb0e4b1"></script>
+<script src="assets/app.js?v=71cac5b9"></script>
 </body>
 </html>

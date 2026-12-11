@@ -101,7 +101,7 @@ a { color: var(--primary-dark); text-underline-offset: 3px; }
   position: relative; overflow: hidden; margin: 20px 0 8px; padding: 30px 26px 24px;
   background-color: var(--surface); border-radius: var(--radius-xl); box-shadow: var(--shadow-md);
   /* 等高線は右に寄せ、文字の側は白で薄める */
-  background-image: linear-gradient(100deg, #fff 0%, #fff 34%, rgba(255, 255, 255, .55) 58%, rgba(255, 255, 255, 0) 78%), url("contours.svg");
+  background-image: linear-gradient(100deg, #fff 0%, #fff 34%, rgba(255, 255, 255, .55) 58%, rgba(255, 255, 255, 0) 78%), url("contours.svg?v=cae07766");
   background-repeat: no-repeat;
   background-position: 0 0, right -40px center; background-size: 100% 100%, auto 160%;
 }
@@ -127,7 +127,7 @@ a { color: var(--primary-dark); text-underline-offset: 3px; }
 @media (max-width: 599px) {
   .hero {
     padding: 24px 18px 20px;
-    background-image: linear-gradient(180deg, rgba(255, 255, 255, .94) 0%, rgba(255, 255, 255, .86) 55%, rgba(255, 255, 255, .35) 100%), url("contours.svg");
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, .94) 0%, rgba(255, 255, 255, .86) 55%, rgba(255, 255, 255, .35) 100%), url("contours.svg?v=cae07766");
     background-position: 0 0, right -120px top -20px; background-size: 100% 100%, auto 130%;
   }
   .hero-title { font-size: 1.85rem; }
@@ -360,6 +360,7 @@ a { color: var(--primary-dark); text-underline-offset: 3px; }
 .site-footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 18px; }
 .site-footer a { font-weight: 700; }
 .footer-note { opacity: .85; }
+.footer-version { margin-left: auto; font-variant-numeric: tabular-nums; opacity: .7; }
 
 /* ------------------------------------------------------------ スマホの下部メニュー（すりガラス・角丸） */
 .bottom-nav { display: none; }
