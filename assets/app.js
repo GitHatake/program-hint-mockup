@@ -260,8 +260,10 @@
         el("tr", {}, el("th", { scope: "row", text: name }), el("td", { text: v }))))));
   }
 
-  /** forPrint: 印刷用の写し（id を付けない。モーダルの aria-labelledby と重複させないため） */
-  function detailBody(h, forPrint = false) {
+  /** opts.forPrint: 印刷用の写し（id を付けない。モーダルの aria-labelledby と重複させないため）
+   *  opts.noActions: 操作ボタンを出さない（投稿前の確認画面で使う） */
+  function detailBody(h, opts = {}) {
+    const forPrint = !!opts.forPrint;
     const isTried = tried.has(h.id);
     const tags = [...Object.entries(h.categories).flatMap(([axis, vs]) => vs.map((v) => el("li", { title: axis, text: v }))),
       ...h.themes.map((t) => el("li", { class: "theme", text: t }))];
@@ -273,9 +275,11 @@
           text: h.status === "pending" ? "確認待ち（デモ）" : SOURCE_NAME[h.source] })),
       el("h2", { class: "detail-title", id: forPrint ? null : "detail-title", text: h.title }),
       h.altTitles && h.altTitles.length ? el("p", { class: "alt-titles", text: `別名: ${h.altTitles.join(" ／ ")}` }) : null,
-      h.author ? el("p", { class: "alt-titles", text: `投稿: ${h.author}${h.region ? `（${h.region}）` : ""}` }) : null,
+      h.author || h.region ? el("p", { class: "alt-titles", text: `投稿: ${h.author || "（名前なし）"}${h.region ? `（${h.region}）` : ""}` }) : null,
+      h.basedOn ? el("p", { class: "alt-titles" }, "元にしたヒント: ",
+        byId()[h.basedOn] ? el("a", { href: `#/hint/${encodeURIComponent(h.basedOn)}`, text: byId()[h.basedOn].title }) : h.basedOn) : null,
       el("ul", { class: "tags" }, tags),
-      el("div", { class: "detail-actions" },
+      opts.noActions ? null : el("div", { class: "detail-actions" },
         el("button", { class: "btn", type: "button", onclick: () => window.print() }, "印刷する"),
         el("button", {
           class: `btn ${isTried ? "tried-on" : ""}`, type: "button", "aria-pressed": String(isTried),
@@ -305,7 +309,7 @@
   /** 詳細をモーダルと印刷用の写しの両方に描く */
   function renderDetail(h) {
     $("detail-body").replaceChildren(...detailBody(h));
-    $("print-area").replaceChildren(...detailBody(h, true));
+    $("print-area").replaceChildren(...detailBody(h, { forPrint: true }));
     document.body.classList.add("has-hint");
   }
 
@@ -410,7 +414,7 @@
   if (window.matchMedia("(max-width: 619px)").matches) $("filters").open = false;
   window.addEventListener("hashchange", route);
 
-  window.HintApp = { refresh, el };
+  window.HintApp = { refresh, el, detailBody };
   renderAll();
   route();
 })();

@@ -150,6 +150,46 @@ a { color: var(--accent); }
 
 /* 固定ページ（このサイトについて・投稿） */
 .page { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin: 20px 0 40px; }
+@media (min-width: 700px) { .page { padding: 28px 36px; } }
+.page h2 { margin-top: 0; }
+.lead { color: var(--ink-soft); }
+.btn-small { padding: 3px 10px; font-size: .82rem; }
+
+/* 投稿フォーム */
+.steps { list-style: none; padding: 0; margin: 16px 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.steps li { display: flex; align-items: center; gap: 6px; font-size: .8rem; color: var(--ink-soft);
+  border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px 3px 3px; background: var(--bg); }
+.steps li.current { color: var(--ink); border-color: var(--accent); background: #eef4fb; font-weight: 700; }
+.steps li.done { color: var(--bs); }
+.step-no { display: inline-flex; width: 20px; height: 20px; border-radius: 50%; align-items: center; justify-content: center;
+  background: var(--line); color: var(--ink); font-size: .75rem; }
+.steps li.current .step-no { background: var(--accent); color: #fff; }
+.steps li.done .step-no { background: var(--bs); color: #fff; }
+@media (max-width: 519px) { .steps li:not(.current) .step-name { display: none; } }
+.post-form h3 { font-size: 1.1rem; margin: 8px 0 12px; }
+.field { margin: 0 0 18px; border: 0; padding: 0; min-width: 0; }
+.field > label, .field > legend { display: flex; align-items: center; gap: 8px; font-weight: 700; margin-bottom: 4px; padding: 0; }
+.req, .opt { font-size: .7rem; font-weight: 700; border-radius: 4px; padding: 0 6px; }
+.req { background: #fde8e8; color: #9b1c1c; }
+.opt { background: var(--bg); color: var(--ink-soft); border: 1px solid var(--line); }
+.field-help { margin: 0 0 6px; font-size: .82rem; color: var(--ink-soft); }
+.field input[type="text"], .field input[type="email"], .field input:not([type]), .field textarea, .field select {
+  width: 100%; font: inherit; padding: 9px 11px; border: 1px solid #bcccdc; border-radius: 8px; background: var(--paper);
+}
+.field textarea { resize: vertical; line-height: 1.6; }
+.field input:focus, .field textarea:focus, .field select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.field [aria-invalid="true"] { border-color: #c81e1e; background: #fff5f5; }
+.field-error { color: #c81e1e; font-size: .85rem; margin: 4px 0 0; font-weight: 700; }
+.checks { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.check { display: inline-flex; align-items: center; gap: 6px; font-weight: 400; cursor: pointer; padding: 4px 0; }
+.check input { width: 18px; height: 18px; }
+.cat-group { margin: 6px 0 10px; }
+.cat-axis { margin: 0 0 2px; font-size: .85rem; color: var(--ink-soft); }
+.example { margin-top: 6px; font-size: .85rem; }
+.example summary { cursor: pointer; color: var(--accent); }
+.example-text { white-space: pre-line; background: var(--bg); border-radius: 6px; padding: 8px 10px; margin: 6px 0 0; }
+.post-nav { display: flex; justify-content: space-between; gap: 8px; margin-top: 20px; flex-wrap: wrap; }
+.preview { border: 1px dashed #9fb3c8; border-radius: var(--radius); padding: 16px; margin: 12px 0; background: var(--paper); }
 
 .site-footer { border-top: 1px solid var(--line); background: var(--paper); font-size: .82rem; padding: 16px 0 24px; }
 .site-footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 16px; }
