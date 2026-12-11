@@ -14,6 +14,9 @@
   const DEPTS = TAX.depts.map((d) => d.code);
   const DEPT_NAME = Object.fromEntries(TAX.depts.map((d) => [d.code, d.name]));
   const SOURCE_NAME = TAX.sources;
+  // 部門のアイコン（飾り。読み上げでは部門名を使う）: ビーバー・カブ（オオカミの子）・ボーイ（コンパス）
+  const DEPT_EMOJI = { all: "📚", BVS: "🦫", CS: "🐺", BS: "🧭" };
+  const deptBubble = (h) => el("span", { class: `dept-bubble dept-${h.dept[0]}`, "aria-hidden": "true", text: DEPT_EMOJI[h.dept[0]] || "📚" });
 
   // ------------------------------------------------------------ ブラウザ内の保存（デモ用）
   const store = {
@@ -133,10 +136,10 @@
     entries.forEach(([code, name]) => {
       const n = code === "all" ? HINTS.length : HINTS.filter((h) => h.dept.includes(code)).length;
       tabs.append(el("button", {
-        class: "tab", type: "button", "aria-pressed": String(state.dept === code),
+        class: `tab dept-${code}`, type: "button", "aria-pressed": String(state.dept === code),
         onclick: () => { state.dept = code; state.cats = {}; renderAll(); },
-      }, code === "all" ? null : el("span", { class: `swatch dept-${code}`, "aria-hidden": "true" }),
-      name, el("span", { class: "n", text: `${n}` })));
+      }, el("span", { class: "emoji", "aria-hidden": "true", text: DEPT_EMOJI[code] }),
+      name, el("span", { class: "n", text: `${n} 件` })));
     });
   }
 
@@ -206,6 +209,7 @@
         onclick: () => openHint(h.id),
       },
       el("div", { class: "card-top" },
+        deptBubble(h),
         el("span", { class: `dept-label dept-${h.dept[0]}`, text: h.dept.map((d) => DEPT_NAME[d]).join("・") }),
         h.source === "official" ? el("span", { class: "card-no", text: `No.${h.no}` }) : null),
       el("h3", { class: "card-title", text: h.title }),
@@ -218,7 +222,7 @@
         // 出典はほとんどが「日本連盟ヒント集」なので、カードでは投稿のときだけ示す（詳細ではいつも示す）
         h.source === "official" ? el("span", {}) :
           el("span", { class: `badge ${pending ? "pending" : h.source}`, text: pending ? "確認待ち（デモ）" : SOURCE_NAME[h.source] }),
-        el("span", { text: `やってみた ${triedCount(h)}` }))));
+        el("span", { class: "tried-count", text: `やってみた ${triedCount(h)}` }))));
   }
 
   function renderList() {
@@ -274,6 +278,7 @@
       ...h.themes.map((t) => el("li", { class: "theme", text: t }))];
     const head = el("header", { class: "detail-head" },
       el("div", { class: "card-top" },
+        deptBubble(h),
         el("span", { class: `dept-label dept-${h.dept[0]}`, text: h.dept.map((d) => DEPT_NAME[d]).join("・") }),
         h.source === "official" ? el("span", { class: "card-no", text: `No.${h.no}` }) : null,
         el("span", { class: `badge ${h.status === "pending" ? "pending" : h.source}`,
@@ -285,14 +290,17 @@
         byId()[h.basedOn] ? el("a", { href: `#/hint/${encodeURIComponent(h.basedOn)}`, text: byId()[h.basedOn].title }) : h.basedOn) : null,
       el("ul", { class: "tags" }, tags),
       opts.noActions ? null : el("div", { class: "detail-actions" },
-        el("button", { class: "btn", type: "button", onclick: () => window.print() }, "印刷する"),
+        // いちばん押してほしい「やってみた！」を主ボタンに。押したあとは縁取りの「やってみた（済）」になる
         el("button", {
-          class: `btn ${isTried ? "tried-on" : ""}`, type: "button", "aria-pressed": String(isTried),
+          class: `btn ${isTried ? "tried-on" : "btn-primary"}`, type: "button", "aria-pressed": String(isTried),
           onclick: () => toggleTried(h.id),
-        }, isTried ? "やってみた！（済）" : "やってみた！", el("span", { class: "n", text: ` ${triedCount(h)}` })),
+        }, isTried ? "♥ やってみた！（済）" : "♥ やってみた！", el("span", { class: "n", text: ` ${triedCount(h)}` })),
         el("a", { class: "btn", href: `#/post?from=${encodeURIComponent(h.id)}` }, "アレンジを投稿"),
-        el("a", { class: "btn", href: `#/suggest/${encodeURIComponent(h.id)}` }, "修正を提案"),
-        el("button", { class: "btn close", type: "button", onclick: () => closeHint() }, "閉じる")));
+        el("button", { class: "btn", type: "button", onclick: () => window.print() }, "印刷する"),
+        el("a", { class: "btn", href: `#/suggest/${encodeURIComponent(h.id)}` }, "修正を提案")),
+      // 閉じるは右上の丸いボタン（StageFlow のモーダルと同じ位置）
+      opts.noActions ? null : el("button", { class: "btn btn-icon close", type: "button", "aria-label": "閉じる", title: "閉じる", onclick: () => closeHint() },
+        el("span", { "aria-hidden": "true", text: "×" })));
 
     const parts = [head];
     if (h.sourceNote) parts.push(el("p", { class: "note", text: `ご注意: ${h.sourceNote}` }));
@@ -382,8 +390,17 @@
   }
 
   // ------------------------------------------------------------ 画面の切り替え（URL の # で決める）
+  /** スマホの下部メニューで、いまの画面を示す */
+  function markNav(view) {
+    document.querySelectorAll("#bottom-nav .nav-tab").forEach((a) => {
+      if (a.dataset.view === view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+  }
+
   function route() {
     const hash = decodeURIComponent(location.hash || "#/");
+    const pageMatch = hash.match(/^#\/(post|about)/);
+    markNav(pageMatch ? pageMatch[1] : "list");
     const dlg = $("detail");
     const m = hash.match(/^#\/hint\/([\w-]+)$/);
     if (m) {
@@ -419,21 +436,7 @@
   if (window.matchMedia("(max-width: 619px)").matches) $("filters").open = false;
   window.addEventListener("hashchange", route);
 
-  // 図郭（大きなタイトル）が画面に見えているかを body のクラスで示す（上部バーのサイト名の出し分けに使う）
-  // 監視オブジェクトは参照を持っておく（どこからも参照されないと、最初の通知の前に回収されることがある）
-  const hero = document.querySelector(".hero");
-  let heroObserver = null;
-  if (hero && "IntersectionObserver" in window) {
-    heroObserver = new IntersectionObserver((entries) => {
-      const last = entries[entries.length - 1];
-      document.body.classList.toggle("hero-visible", last.isIntersecting);
-    }, { rootMargin: "-54px 0px 0px 0px" }); // 54px = 上部バーの高さ（その下に隠れたら見えていない扱い）
-    heroObserver.observe(hero);
-    // 最初の通知は非同期で遅れることがあるので、読み込み時の状態はその場で決めておく
-    document.body.classList.toggle("hero-visible", hero.getBoundingClientRect().bottom > 54);
-  }
-
-  window.HintApp = { refresh, el, detailBody, heroObserver };
+  window.HintApp = { refresh, el, detailBody };
   renderAll();
   route();
 })();
