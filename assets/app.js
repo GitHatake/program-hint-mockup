@@ -294,7 +294,7 @@
         el("button", {
           class: `btn ${isTried ? "tried-on" : "btn-primary"}`, type: "button", "aria-pressed": String(isTried),
           onclick: () => toggleTried(h.id),
-        }, isTried ? "♥ やってみた！（済）" : "♥ やってみた！", el("span", { class: "n", text: ` ${triedCount(h)}` })),
+        }, isTried ? "✓ やってみた！（済）" : "✓ やってみた！", el("span", { class: "n", text: ` ${triedCount(h)}` })),
         el("a", { class: "btn", href: `#/post?from=${encodeURIComponent(h.id)}` }, "アレンジを投稿"),
         el("button", { class: "btn", type: "button", onclick: () => window.print() }, "印刷する"),
         el("a", { class: "btn", href: `#/suggest/${encodeURIComponent(h.id)}` }, "修正を提案")),

@@ -1,36 +1,36 @@
-/* プログラムヒント集 モックアップ（ポップ版）
- * 方針は docs/10_source/design.md。StageFlow（ダンスイベントのタイムテーブル作成アプリ）の部品と色を土台に、
- * ヒント集の要素（部門の凡例色・等高線・カード型のヒント）を合わせたもの。
+/* プログラムヒント集 モックアップ
+ * 方針は docs/10_source/design.md。形・部品・動きは StageFlow（ダンスイベントのタイムテーブル作成アプリ）から、
+ * 色はボーイスカウト日本連盟の公式サイトの配色から。ヒント集の要素（部門の色・等高線・カード型のヒント）を合わせたもの。
  * 文字は同梱の Zen Maru Gothic（必要な字だけ。tools/make_fonts.py）。外部の Web フォント・CDN は読み込まない。
  * @font-face は assets/fonts.css（https）か assets/fonts-embedded.css（file://）にあり、index.html が選んで読む。 */
 
 
 :root {
-  /* StageFlow の色（ポップで鮮やか） */
-  --primary: #d946ef;          /* フクシア: 操作・強調 */
-  --primary-dark: #c026d3;
-  --primary-light: #f0abfc;
-  --primary-soft: #fdf4ff;
-  --primary-edge: #b038c4;     /* 立体ボタンの下の段 */
-  --secondary: #8b5cf6;        /* バイオレット */
-  --bg: #fff5f7;               /* ごく淡いピンク */
+  /* 色: ボーイスカウト日本連盟の公式サイト（scout.or.jp）の配色にそろえる。形・動きは StageFlow を引き継ぐ */
+  --primary: #115740;          /* 連盟の緑: 操作・強調（ボーイ部門の色でもある） */
+  --primary-dark: #0c4331;
+  --primary-light: #9ebbb2;    /* 連盟サイトの淡い緑 */
+  --primary-soft: #eaf2ee;
+  --primary-edge: #0a3527;     /* 立体ボタンの下の段 */
+  --accent: #ffb81c;           /* カブの黄: フォーカスの輪・ごく一部の強調だけ */
+  --bg: #f4f3ea;               /* 生成り（連盟サイトの #fbfbf3 を地に使えるよう少し深く） */
   --surface: #ffffff;
-  --text: #4c1d95;             /* 黒ではなく濃いバイオレット */
-  --text-secondary: #86198f;   /* 濃いマゼンタ */
-  --border: #fbcfe8;           /* ピンクの枠 */
-  --warning: #f43f5e;
-  --break: #f59e0b;
-  --break-light: #fef3c7;
-  /* 部門の凡例色（StageFlow の色の仲間から） */
-  --bvs: #0ea5e9;  --bvs-light: #e0f2fe;  --bvs-ink: #075985;
-  --cs: #f59e0b;   --cs-light: #fef3c7;   --cs-ink: #92400e;
-  --bs: #10b981;   --bs-light: #d1fae5;   --bs-ink: #065f46;
+  --text: #211103;             /* 連盟サイトの文字色（焦げ茶） */
+  --text-secondary: #4d5f56;   /* 緑がかった灰 */
+  --border: #d8e2dc;           /* 淡い緑の枠 */
+  --warning: #da291c;          /* ローバーの赤 */
+  --break: #ffb81c;
+  --break-light: #fff4d6;
+  /* 部門の色（連盟サイトの部門色そのまま） */
+  --bvs: #4c8fcc;  --bvs-light: #e4eff9;  --bvs-ink: #2a5f91;
+  --cs: #ffb81c;   --cs-light: #fff4d6;   --cs-ink: #7a5200;
+  --bs: #115740;   --bs-light: #e2efe9;   --bs-ink: #115740;
   /* 角丸（とても丸く） */
   --radius-sm: .75rem; --radius-md: 1rem; --radius-lg: 1.5rem; --radius-xl: 2rem; --radius-full: 9999px;
-  /* 色つきの影（光るような影） */
-  --shadow-sm: 0 2px 8px -2px rgba(217, 70, 239, .15);
-  --shadow-md: 0 8px 24px -6px rgba(217, 70, 239, .2);
-  --shadow-lg: 0 20px 40px -10px rgba(139, 92, 246, .3);
+  /* 影は緑みのある控えめなもの（StageFlow の光る影を落ち着かせた） */
+  --shadow-sm: 0 2px 8px -2px rgba(17, 87, 64, .12);
+  --shadow-md: 0 8px 24px -8px rgba(17, 87, 64, .16);
+  --shadow-lg: 0 20px 40px -12px rgba(17, 60, 45, .28);
   /* 弾む動き */
   --bounce: cubic-bezier(.34, 1.56, .64, 1);
   --fast: 200ms var(--bounce);
@@ -51,7 +51,7 @@ a { color: var(--primary-dark); text-underline-offset: 3px; }
   position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
   clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
-:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; border-radius: 6px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
 /* 日本語の見出し・短い文は文節で折り返す（対応していないブラウザは通常の折り返し） */
 .hero-title, .hero-lead, .card-title, .detail-title, .sec h3, .page h2, .lead { word-break: auto-phrase; }
 
@@ -117,12 +117,12 @@ a { color: var(--primary-dark); text-underline-offset: 3px; }
 .search input {
   width: 100%; font: inherit; font-size: 1rem; padding: 13px 18px 13px 48px;
   border: 2px solid var(--primary); border-radius: var(--radius-full); background-color: var(--surface); color: var(--text);
-  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d946ef' stroke-width='2.6' stroke-linecap='round'><circle cx='11' cy='11' r='7'/><path d='m20 20-3.5-3.5'/></svg>");
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23115740' stroke-width='2.6' stroke-linecap='round'><circle cx='11' cy='11' r='7'/><path d='m20 20-3.5-3.5'/></svg>");
   background-repeat: no-repeat; background-position: 16px center; background-size: 22px;
   box-shadow: 0 0 0 4px var(--primary-soft);
   transition: box-shadow var(--fast), transform var(--fast);
 }
-.search input::placeholder { color: #c084fc; }
+.search input::placeholder { color: #8a978f; }
 .search input:focus { outline: none; box-shadow: 0 0 0 5px var(--primary-light); transform: scale(1.01); }
 @media (max-width: 599px) {
   .hero {
@@ -142,14 +142,20 @@ a { color: var(--primary-dark); text-underline-offset: 3px; }
   background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius-lg);
   cursor: pointer; transition: transform var(--fast), box-shadow var(--fast), border-color var(--fast);
 }
-.tab:hover { transform: translateY(-2px); border-color: var(--primary); box-shadow: var(--shadow-sm); }
+.tab:hover { transform: translateY(-2px); border-color: var(--primary-light); }
+/* 選んでいないタイルも、下の段を部門の色にして（連盟の部門色）一目で分かるようにする */
+.tab.dept-all { box-shadow: 0 4px 0 var(--border); }
+.tab.dept-BVS { box-shadow: 0 4px 0 var(--bvs); }
+.tab.dept-CS { box-shadow: 0 4px 0 var(--cs); }
+.tab.dept-BS { box-shadow: 0 4px 0 var(--bs); }
 .tab .emoji { font-size: 1.5rem; line-height: 1.2; }
 .tab .n { font-size: .72rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-.tab[aria-pressed="true"] { color: #fff; background: var(--primary); border-color: var(--primary); box-shadow: 0 6px 14px -4px var(--primary); transform: scale(1.04); }
+.tab[aria-pressed="true"] { color: #fff; background: var(--primary); border-color: var(--primary); box-shadow: 0 4px 0 var(--primary-edge); }
 .tab[aria-pressed="true"] .n { color: rgba(255, 255, 255, .85); }
-.tab.dept-BVS[aria-pressed="true"] { background: var(--bvs); border-color: var(--bvs); box-shadow: 0 6px 14px -4px var(--bvs); }
-.tab.dept-CS[aria-pressed="true"] { background: var(--cs); border-color: var(--cs); box-shadow: 0 6px 14px -4px var(--cs); }
-.tab.dept-BS[aria-pressed="true"] { background: var(--bs); border-color: var(--bs); box-shadow: 0 6px 14px -4px var(--bs); }
+.tab.dept-BVS[aria-pressed="true"] { background: var(--bvs); border-color: var(--bvs); box-shadow: 0 4px 0 var(--bvs-ink); }
+.tab.dept-CS[aria-pressed="true"] { background: var(--cs); border-color: var(--cs); color: var(--text); box-shadow: 0 4px 0 #c98a00; }
+.tab.dept-CS[aria-pressed="true"] .n { color: var(--cs-ink); }
+.tab.dept-BS[aria-pressed="true"] { background: var(--bs); border-color: var(--bs); box-shadow: 0 4px 0 var(--primary-edge); }
 @media (max-width: 479px) { .tabs { gap: 6px; } .tab { font-size: .8rem; padding: 8px 2px 6px; } .tab .emoji { font-size: 1.3rem; } }
 
 /* ------------------------------------------------------------ 絞り込み（タグ） */
@@ -168,7 +174,7 @@ a { color: var(--primary-dark); text-underline-offset: 3px; }
   transition: transform var(--fast), box-shadow var(--fast), background-color var(--fast), border-color var(--fast);
 }
 .chip:hover { border-color: var(--primary-light); }
-.chip[aria-pressed="true"] { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 4px 10px -2px var(--primary); transform: scale(1.05); }
+.chip[aria-pressed="true"] { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 3px 0 var(--primary-edge); }
 .chip .n { font-size: .78em; opacity: .7; margin-left: 4px; font-variant-numeric: tabular-nums; }
 .clear-filters { margin: 4px 0 6px; }
 
@@ -178,7 +184,7 @@ a { color: var(--primary-dark); text-underline-offset: 3px; }
 .sort select {
   font: inherit; color: var(--text); margin-left: 6px; padding: 6px 34px 6px 14px; border-radius: var(--radius-full);
   border: 2px solid var(--border); background: var(--surface); appearance: none; cursor: pointer;
-  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2386198f' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234d5f56' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
   background-repeat: no-repeat; background-position: right 12px center; background-size: 14px;
 }
 
@@ -196,7 +202,7 @@ a { color: var(--primary-dark); text-underline-offset: 3px; }
   padding: 16px 18px 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--shadow-sm);
   transition: transform var(--fast), box-shadow var(--fast), border-color var(--fast);
 }
-.card:hover { transform: translateY(-3px) rotate(-.5deg); box-shadow: var(--shadow-md); border-color: var(--primary-light); }
+.card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--primary-light); }
 .card:active { transform: scale(.98); }
 .card-top { display: flex; align-items: center; gap: 8px; font-size: .78rem; line-height: 1.4; }
 .dept-bubble {
@@ -235,15 +241,15 @@ a { color: var(--primary-dark); text-underline-offset: 3px; }
   font-size: .72rem; font-weight: 700; line-height: 1.5; color: var(--text-secondary); background: var(--primary-soft);
   border-radius: var(--radius-full); padding: 1px 10px;
 }
-.tags li.theme { color: #6d28d9; background: #ede9fe; }
+.tags li.theme { color: var(--cs-ink); background: var(--cs-light); }
 .card-foot {
   margin-top: auto; padding-top: 6px; display: flex; justify-content: space-between; align-items: center;
   font-size: .76rem; font-weight: 700; color: var(--text-secondary);
 }
-.tried-count::before { content: "♥ "; color: var(--primary); }
+.tried-count::before { content: "✓ "; color: var(--primary); }
 .badge { border-radius: var(--radius-full); padding: 1px 10px; line-height: 1.6; font-weight: 700; }
 .badge.official { color: var(--text-secondary); background: var(--bg); }
-.badge.community { color: #6d28d9; background: #ede9fe; }
+.badge.community { color: #00205b; background: #e6eaf3; }
 .badge.pending { color: var(--cs-ink); background: var(--break-light); }
 .empty { text-align: center; color: var(--text-secondary); padding: 40px 0; }
 .empty-icon { font-size: 2.2rem; margin: 0; }
@@ -253,7 +259,7 @@ a { color: var(--primary-dark); text-underline-offset: 3px; }
   width: min(820px, calc(100% - 24px)); max-height: calc(100% - 32px); padding: 0;
   border: 0; border-radius: var(--radius-xl); background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg);
 }
-.detail::backdrop { background: rgba(76, 29, 149, .4); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.detail::backdrop { background: rgba(17, 40, 30, .45); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
 @media (max-width: 639px) {
   .detail { width: 100%; max-width: 100%; max-height: 92dvh; margin: auto 0 0; border-radius: var(--radius-xl) var(--radius-xl) 0 0; }
 }
@@ -311,7 +317,7 @@ a { color: var(--primary-dark); text-underline-offset: 3px; }
   display: flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 700; color: var(--text-secondary);
   border: 2px solid var(--border); border-radius: var(--radius-full); padding: 3px 12px 3px 3px; background: var(--surface);
 }
-.steps li.current { color: #fff; background: var(--primary); border-color: var(--primary); box-shadow: 0 4px 10px -2px var(--primary); }
+.steps li.current { color: #fff; background: var(--primary); border-color: var(--primary); box-shadow: 0 3px 0 var(--primary-edge); }
 .steps li.done { color: var(--bs-ink); border-color: var(--bs-light); background: var(--bs-light); }
 .step-no {
   display: inline-flex; width: 22px; height: 22px; border-radius: 50%; align-items: center; justify-content: center;
@@ -325,7 +331,7 @@ a { color: var(--primary-dark); text-underline-offset: 3px; }
 .field { margin: 0 0 22px; border: 0; padding: 0; min-width: 0; }
 .field > label, .field > legend { display: flex; align-items: center; gap: 8px; font-weight: 700; margin-bottom: 6px; padding: 0; color: var(--text); }
 .req, .opt { font-size: .68rem; font-weight: 700; border-radius: var(--radius-full); padding: 0 8px; line-height: 1.7; }
-.req { background: var(--primary); color: #fff; }
+.req { background: var(--warning); color: #fff; }
 .opt { background: var(--bg); color: var(--text-secondary); }
 .field-help { margin: 0 0 6px; font-size: .82rem; color: var(--text-secondary); line-height: 1.6; }
 .field input[type="text"], .field input[type="email"], .field input:not([type]), .field textarea, .field select {
@@ -336,8 +342,8 @@ a { color: var(--primary-dark); text-underline-offset: 3px; }
 .field input:focus, .field textarea:focus, .field select:focus {
   outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-light); transform: scale(1.01);
 }
-.field [aria-invalid="true"] { border-color: var(--warning); background: #fff1f2; }
-.field-error { color: #e11d48; font-size: .85rem; margin: 6px 0 0; font-weight: 700; }
+.field [aria-invalid="true"] { border-color: var(--warning); background: #fdf1f0; }
+.field-error { color: #b42318; font-size: .85rem; margin: 6px 0 0; font-weight: 700; }
 .checks { display: flex; flex-wrap: wrap; gap: 6px 18px; }
 .check { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; cursor: pointer; padding: 4px 0; }
 .check input { width: 20px; height: 20px; accent-color: var(--primary); }
@@ -362,7 +368,7 @@ a { color: var(--primary-dark); text-underline-offset: 3px; }
   .bottom-nav {
     display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
     background: rgba(255, 255, 255, .9); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-    box-shadow: 0 -4px 20px rgba(217, 70, 239, .12); border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    box-shadow: 0 -4px 20px rgba(17, 87, 64, .1); border-radius: var(--radius-xl) var(--radius-xl) 0 0;
     padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
   }
   .nav-tab {
@@ -372,7 +378,7 @@ a { color: var(--primary-dark); text-underline-offset: 3px; }
   }
   .nav-tab svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
   .nav-tab[aria-current="page"] { color: var(--primary); }
-  .nav-tab[aria-current="page"] svg { stroke-width: 3; filter: drop-shadow(0 2px 4px rgba(217, 70, 239, .4)); }
+  .nav-tab[aria-current="page"] svg { stroke-width: 3; }
   .nav-post-circle {
     width: 52px; height: 52px; margin-top: -26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
     background: var(--primary); box-shadow: var(--shadow-lg), 0 4px 0 var(--primary-edge); border: 4px solid #fff;
