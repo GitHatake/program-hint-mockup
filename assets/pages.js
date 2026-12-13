@@ -190,6 +190,9 @@
     };
   }
 
+  /** 手順・結果の画面に替わったら、その見出しへフォーカスを移す（読み上げで画面が変わったことが伝わるように。app.js の focusHeading） */
+  const focusIn = (root, selector) => window.HintApp.focusHeading(root.querySelector(selector), true);
+
   function postPage(fromId, ctx) {
     const { el, byId, TAX, DEPT_NAME, refresh } = ctx;
     const base = fromId ? byId[fromId] : null;
@@ -350,7 +353,7 @@
         body = el("form", { class: "post-form", novalidate: true, onsubmit: (e) => { e.preventDefault(); next(); } },
           el("h3", { text: `${step + 1}. ${STEPS[step]}` }), fields.map((f) => f.node),
           el("div", { class: "post-nav" },
-            step > 0 ? el("button", { class: "btn", type: "button", onclick: () => { step -= 1; render(); } }, "戻る") : el("a", { class: "btn", href: "#/" }, "やめる"),
+            step > 0 ? el("button", { class: "btn", type: "button", onclick: () => { step -= 1; render(); root.scrollIntoView({ block: "start" }); focusIn(root, ".post-form h3"); } }, "戻る") : el("a", { class: "btn", href: "#/" }, "やめる"),
             el("button", { class: "btn btn-primary", type: "submit" }, "次へ")));
       } else {
         const post = window.HintApp.detailBody(previewHint(), { noActions: true });
@@ -360,7 +363,7 @@
           el("div", { class: "preview" }, post),
           form.email.trim() ? el("p", { class: "field-help", text: `連絡用メールアドレス（公開されません）: ${form.email.trim()}` }) : null,
           el("div", { class: "post-nav" },
-            el("button", { class: "btn", type: "button", onclick: () => { step -= 1; render(); } }, "戻る"),
+            el("button", { class: "btn", type: "button", onclick: () => { step -= 1; render(); root.scrollIntoView({ block: "start" }); focusIn(root, ".post-form h3"); } }, "戻る"),
             el("button", { class: "btn btn-primary", type: "button", onclick: submit }, "投稿する")));
       }
       root.replaceChildren(head, body);
@@ -370,6 +373,7 @@
         step += 1;
         render();
         root.scrollIntoView({ block: "start" });
+        focusIn(root, ".post-form h3");
       }
     }
 
@@ -387,6 +391,7 @@
         root.replaceChildren(el("h2", { text: "保存できませんでした" }),
           el("p", { text: "このブラウザでは保存できない設定（プライベートモードなど）か、保存できる量を超えています。" }),
           el("a", { class: "btn", href: "#/" }, "一覧に戻る"));
+        focusIn(root, "h2");
         return;
       }
       write(KEY_DRAFT, null);
@@ -398,6 +403,7 @@
         el("div", { class: "post-nav" },
           el("a", { class: "btn btn-primary", href: `#/hint/${post.id}` }, "投稿したヒントを見る"),
           el("a", { class: "btn", href: "#/" }, "一覧に戻る")));
+      focusIn(root, "h2");
     }
 
     render();
@@ -436,6 +442,7 @@
           el("p", { class: "note", text: "このモックアップでは送信されず、このブラウザの中だけに保存されます。" }),
           el("div", { class: "post-nav" }, el("a", { class: "btn btn-primary", href: `#/hint/${h.id}` }, "ヒントに戻る"),
             el("a", { class: "btn", href: "#/" }, "一覧に戻る")));
+        focusIn(root, "h2");
       } },
       el("div", { class: "field" }, el("label", { for: "s-target" }, "どの項目について", el("span", { class: "req", text: "必須" })), target),
       el("div", { class: "field" }, el("label", { for: "s-text" }, "提案の内容", el("span", { class: "req", text: "必須" })),

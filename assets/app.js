@@ -203,16 +203,15 @@
     const tags = [...cats.slice(0, 3).map((c) => el("li", { text: c })),
       ...h.themes.slice(0, 2).map((t) => el("li", { class: "theme", text: t }))];
     const pending = h.status === "pending";
+    // カードは <article>。題名をリンクにし、CSS でリンクの押せる範囲をカード全体に広げる
     return el("li", {},
-      el("button", {
-        class: `card dept-${h.dept[0]}`, type: "button", "data-id": h.id,
-        onclick: () => openHint(h.id),
-      },
+      el("article", { class: `card dept-${h.dept[0]}`, "data-id": h.id },
       el("div", { class: "card-top" },
         deptBubble(h),
         el("span", { class: `dept-label dept-${h.dept[0]}`, text: h.dept.map((d) => DEPT_NAME[d]).join("・") }),
         h.source === "official" ? el("span", { class: "card-no", text: `No.${h.no}` }) : null),
-      el("h3", { class: "card-title", text: h.title }),
+      el("h3", { class: "card-title" },
+        el("a", { class: "card-link", href: hintHref(h.id), onclick: (e) => noteOpenFromList(e, h.id), text: h.title })),
       el("p", { class: "card-summary", text: h.summary.text }),
       el("ul", { class: "facts" }, facts(h).map(([kind, name, v]) =>
         el("li", { class: `fact fact-${kind}`, title: `${name}: ${v}` },
@@ -297,12 +296,14 @@
         }, isTried ? "✓ やってみた！（済）" : "✓ やってみた！", el("span", { class: "n", text: ` ${triedCount(h)}` })),
         el("a", { class: "btn", href: `#/post?from=${encodeURIComponent(h.id)}` }, "アレンジを投稿"),
         el("button", { class: "btn", type: "button", onclick: () => window.print() }, "印刷する"),
-        el("a", { class: "btn", href: `#/suggest/${encodeURIComponent(h.id)}` }, "修正を提案")),
-      // 閉じるは右上の丸いボタン（StageFlow のモーダルと同じ位置）
-      opts.noActions ? null : el("button", { class: "btn btn-icon close", type: "button", "aria-label": "閉じる", title: "閉じる", onclick: () => closeHint() },
+        el("a", { class: "btn", href: `#/suggest/${encodeURIComponent(h.id)}` }, "修正を提案")));
+
+    // 閉じるは右上の丸いボタン（StageFlow のモーダルと同じ位置）。下へ読み進めても右上に残る（.detail-bar）
+    const bar = opts.noActions || forPrint ? null : el("div", { class: "detail-bar" },
+      el("button", { class: "btn btn-icon close", type: "button", "aria-label": "閉じる", title: "閉じる", onclick: () => closeHint() },
         el("span", { "aria-hidden": "true", text: "×" })));
 
-    const parts = [head];
+    const parts = [bar, head];
     if (h.sourceNote) parts.push(el("p", { class: "note", text: `ご注意: ${h.sourceNote}` }));
     parts.push(el("section", { class: "sec" }, el("h3", { text: "概要" }),
       h.summary.label ? el("h4", { text: h.summary.label }) : null,
@@ -334,10 +335,15 @@
     renderList();
   }
 
+  const hintHref = (id) => `#/hint/${encodeURIComponent(id)}`;
+  // 一覧のカードから開いたか（閉じるときに履歴を戻すか、一覧の URL にするかを決める）と、どのカードから開いたか
   let openedFromList = false;
-  function openHint(id) {
+  let openerId = null;
+  /** カードのリンクを押したとき。Ctrl・Shift などを押しながらのとき（新しいタブ・窓で開く）は、この画面では開かない */
+  function noteOpenFromList(e, id) {
+    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     openedFromList = true;
-    location.hash = `#/hint/${encodeURIComponent(id)}`;
+    openerId = id;
   }
   function closeHint() {
     const dlg = $("detail");
@@ -350,12 +356,75 @@
       if (openedFromList) history.back();
       else location.hash = "#/";
     }
+    // ブラウザは開く前のカードへフォーカスを戻すが、「やってみた」で一覧を描き直すと元のカードはなくなっている。
+    // そのときは同じヒントの新しいカードへ戻す（キーボードで操作している人が、一覧の先頭からやり直さずにすむように）
+    const lost = !document.activeElement || document.activeElement === document.body;
+    if (openerId && lost) {
+      const link = document.querySelector(`.card[data-id="${CSS.escape(openerId)}"] .card-link`);
+      if (link) link.focus();
+    }
     openedFromList = false;
+    openerId = null;
   });
   // 背景（::backdrop）をクリックしたら閉じる
   $("detail").addEventListener("click", (e) => {
     if (e.target === $("detail")) closeHint();
   });
+
+  /** スマホの詳細シート: いちばん上まで戻した状態で下へ引くと、指についてきて、十分に引いたら閉じる（上端のつまみの合図どおり）。
+   *  上へ・横への動きや、途中まで読み進めた状態からの動きは、ふつうのスクロールのまま */
+  function setupSheetSwipe() {
+    const dlg = $("detail");
+    const isSheet = window.matchMedia("(max-width: 639px)"); // CSS で詳細がシートになる幅と同じ
+    const START_PX = 8;   // これより小さい動きは「押す」とみなす（タップでボタンが押せるように）
+    const CLOSE_PX = 100; // これ以上引いたら閉じる（画面の高さの 1〜2 割。うっかり閉じない程度）
+    let startX = 0, startY = null, dy = 0, dragging = false;
+
+    const settle = () => {
+      dlg.style.transition = "transform 200ms ease-out"; // 戻る動き（動きを抑える設定では CSS 側で 0 秒になる）
+      dlg.style.transform = "";
+      dlg.addEventListener("transitionend", () => { dlg.style.transition = ""; }, { once: true });
+    };
+    dlg.addEventListener("touchstart", (e) => {
+      startY = null;
+      dragging = false;
+      if (!isSheet.matches || e.touches.length !== 1 || dlg.scrollTop > 0) return;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      dy = 0;
+    }, { passive: true });
+    dlg.addEventListener("touchmove", (e) => {
+      if (startY === null) return;
+      const ddx = e.touches[0].clientX - startX;
+      const ddy = e.touches[0].clientY - startY;
+      if (!dragging) {
+        if (Math.abs(ddy) < START_PX) return;
+        if (ddy < 0 || Math.abs(ddx) > Math.abs(ddy)) { startY = null; return; } // 上・横はふつうのスクロール
+        dragging = true;
+        dlg.style.transition = "none";
+      }
+      e.preventDefault(); // 引いている間は、中身の跳ね返りやページの引っぱり更新を起こさない
+      dy = Math.max(0, ddy);
+      dlg.style.transform = `translateY(${dy}px)`;
+    }, { passive: false });
+    dlg.addEventListener("touchend", () => {
+      if (!dragging) { startY = null; return; }
+      dragging = false;
+      startY = null;
+      if (dy >= CLOSE_PX) {
+        dlg.style.transition = "";
+        dlg.style.transform = "";
+        closeHint();
+      } else {
+        settle();
+      }
+    });
+    dlg.addEventListener("touchcancel", () => {
+      if (dragging) settle();
+      dragging = false;
+      startY = null;
+    });
+  }
 
   function showHint(id) {
     const h = byId()[id];
@@ -381,6 +450,15 @@
     $("view-list").hidden = true;
     page.hidden = false;
     window.scrollTo(0, 0);
+    focusHeading(page.querySelector("h2"));
+  }
+
+  /** 画面が切り替わったら、その見出しへフォーカスを移す（読み上げで、画面が変わったことと題名が伝わるように）。
+   *  scroll: 見出しが見える位置まで動かす（既定は動かさない。呼ぶ側でスクロール位置を決めているため） */
+  function focusHeading(node, scroll = false) {
+    if (!node) return;
+    node.setAttribute("tabindex", "-1");
+    node.focus({ preventScroll: !scroll });
   }
 
   /** 投稿などでデータが変わったときに一覧を作り直す */
@@ -432,11 +510,15 @@
   });
   $("search-form").addEventListener("submit", (e) => e.preventDefault());
   $("sort").addEventListener("change", (e) => { state.sort = e.target.value; renderList(); });
-  // スマホでは絞り込みを最初は閉じておく
-  if (window.matchMedia("(max-width: 619px)").matches) $("filters").open = false;
+  // 「本文へ移る」: 一覧なら件数の行へ（次の Tab で並び替え・カードへ）、ほかのページならその見出しへ
+  $("skip-link").addEventListener("click", (e) => {
+    e.preventDefault();
+    focusHeading($("view-list").hidden ? $("view-page").querySelector("h2") : $("count"), true);
+  });
   window.addEventListener("hashchange", route);
+  setupSheetSwipe();
 
-  window.HintApp = { refresh, el, detailBody };
+  window.HintApp = { refresh, el, detailBody, focusHeading };
   renderAll();
   route();
 })();
