@@ -521,4 +521,5 @@
   window.HintApp = { refresh, el, detailBody, focusHeading };
   renderAll();
   route();
+  document.documentElement.classList.remove("loading"); // index.html の読み込み中の印を外す
 })();

@@ -13,6 +13,8 @@
      ブラウザは file:// のフォントファイルを読めないので、file:// で開いたときはフォントを埋め込んだ CSS を使う -->
 <script>
   (function () {
+    // 読み込み中の印（app.js が一覧を描き終えたら外す）。この間はカードの場所を取っておき、下の部品がずれないようにする
+    document.documentElement.classList.add("loading");
     var offline = location.protocol === "file:";
     var css = document.createElement("link");
     css.rel = "stylesheet";
@@ -20,7 +22,7 @@
     document.head.appendChild(css);
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=7a84ef30">
+<link rel="stylesheet" href="assets/style.css?v=e2170fcc">
 </head>
 <body>
 <!-- キーボードで最初に届くリンク。上部バー・検索・絞り込みを飛ばして本文へ（app.js が移し先を決める） -->
@@ -52,7 +54,13 @@
           <input type="search" id="q" autocomplete="off" enterkeyhint="search"
                  placeholder="キーワードで探す（例: ロープ、雨の日、防災）">
         </form>
-        <nav class="tabs" id="tabs" aria-label="部門"></nav>
+        <nav class="tabs" id="tabs" aria-label="部門">
+          <!-- 読み込み中の仮のタイル（app.js が件数入りのタイルに置き換える）。同じ高さを取っておき、描き替えで下の部品がずれないようにする -->
+          <button class="tab dept-all" type="button" aria-pressed="true" disabled><span class="emoji" aria-hidden="true">📚</span>すべて<span class="n">&nbsp;</span></button>
+          <button class="tab dept-BVS" type="button" aria-pressed="false" disabled><span class="emoji" aria-hidden="true">🦫</span>ビーバー<span class="n">&nbsp;</span></button>
+          <button class="tab dept-CS" type="button" aria-pressed="false" disabled><span class="emoji" aria-hidden="true">🐺</span>カブ<span class="n">&nbsp;</span></button>
+          <button class="tab dept-BS" type="button" aria-pressed="false" disabled><span class="emoji" aria-hidden="true">🧭</span>ボーイ<span class="n">&nbsp;</span></button>
+        </nav>
       </div>
 
       <!-- 絞り込みは最初は閉じておく（開いた直後の画面にカードが見えるように） -->
@@ -92,7 +100,7 @@
     <a href="#/about">このサイトについて</a>
     <span class="footer-note">非公式モックアップ（検討用）。掲載中の「日本連盟ヒント集」は現行のプログラムヒント集から移したものです。文字は Zen Maru Gothic（SIL Open Font License）。</span>
     <!-- 公開しているどの版を見ているか確かめるための印（tools/stamp_assets.py が付ける） -->
-    <span class="footer-version"><span id="site-version">版 fa285292</span></span>
+    <span class="footer-version"><span id="site-version">版 0a0b9fb7</span></span>
   </div>
 </footer>
 
@@ -118,6 +126,6 @@
 <script src="data/hints.js?v=dbd60b30"></script>
 <!-- pages.js は app.js より先に（投稿の読み出しと各ページを用意する） -->
 <script src="assets/pages.js?v=fdd7e2df"></script>
-<script src="assets/app.js?v=870457ac"></script>
+<script src="assets/app.js?v=faa1825b"></script>
 </body>
 </html>

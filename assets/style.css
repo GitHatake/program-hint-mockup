@@ -219,6 +219,8 @@ a { color: var(--primary-dark); text-underline-offset: 3px; }
   /* minmax(0, 1fr): カード内の折り返さない文字で列が広がらないようにする */
   grid-template-columns: minmax(0, 1fr); gap: 16px;
 }
+/* 読み込み中（スクリプトが一覧を描く前）は、カードの場所を取っておく。フッターが一度見えてから押し出される、というずれを防ぐ */
+.loading .cards { min-height: 100vh; }
 @media (min-width: 640px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1000px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 /* カードは <article>。題名のリンク（.card-link）の ::after をカード全体に広げて、どこを押しても開くようにする。
